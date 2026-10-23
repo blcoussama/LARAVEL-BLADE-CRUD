@@ -19,6 +19,8 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- Clé factice réservée aux tests (aucune valeur de production). -->
+        <env name="APP_KEY" value="base64:INndafq7NHORSCFEy4c9jWtqe5lePju8pYXpOUcDOms="/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_STORE" value="array"/>
