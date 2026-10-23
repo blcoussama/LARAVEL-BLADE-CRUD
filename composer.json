@@ -1,9 +1,14 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "blcoussama/laravel-blade-crud",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Application de notes par utilisateur (CRUD) avec Laravel 12, Blade et Breeze.",
+    "keywords": [
+        "laravel",
+        "blade",
+        "breeze",
+        "crud"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.2",

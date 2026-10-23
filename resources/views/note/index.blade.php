@@ -2,10 +2,10 @@
     <div class="note-container">
         <a href="{{ route('note.create') }}" class="new-note-btn">New Note</a>
         <div class="notes">
-            @foreach ($notes as $note)
+            @forelse ($notes as $note)
                 <div class="note">
                     <div class="note-body">
-                        {{ $note->note }}
+                        {{ Str::words($note->note, 30) }}
                     </div>
                     <div class="note-buttons">
                         <a href="{{ route('note.show', $note) }}" class="note-edit-button">View</a>
@@ -16,9 +16,10 @@
                             <button class="note-delete-button">Delete</button>
                         </form>
                     </div>
-                </div>  
-            @endforeach
-    
+                </div>
+            @empty
+                <p class="text-gray-600 py-10">You have no notes yet.</p>
+            @endforelse
         </div>
 
         {{ $notes->links() }}
