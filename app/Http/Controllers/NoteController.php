@@ -2,102 +2,68 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\NoteRequest;
 use App\Models\Note;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class NoteController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Liste paginée des notes de l'utilisateur connecté uniquement.
      */
-    public function index()
+    public function index(Request $request): View
     {
-        $notes = Note::query()
-            ->where('user_id', request()->user()->id)
-            ->orderBy('created_at', 'desc')
-            ->paginate();
-
-        // dd($notes);
+        $notes = $request->user()
+            ->notes()
+            ->latest()
+            ->latest('id')
+            ->paginate(12);
 
         return view('note.index', ['notes' => $notes]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(): View
     {
         return view('note.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(NoteRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'note' => ['required', 'string']
-        ]);
-
-        $data['user_id'] = $request->user()->id;
-
-        $note = Note::create($data);
+        // Le propriétaire est toujours l'utilisateur connecté (jamais une valeur du formulaire).
+        $note = $request->user()->notes()->create($request->validated());
 
         return to_route('note.show', $note)->with('message', 'Note created successfully!');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Note $note)
+    public function show(Note $note): View
     {
-        if ($note->user_id !== request()->user()->id) {
-            abort(403);
-        }
+        Gate::authorize('view', $note);
 
         return view('note.show', ['note' => $note]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Note $note)
+    public function edit(Note $note): View
     {
-        if ($note->user_id !== request()->user()->id) {
-            abort(403);
-        }
+        Gate::authorize('update', $note);
 
         return view('note.edit', ['note' => $note]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Note $note)
+    public function update(NoteRequest $request, Note $note): RedirectResponse
     {
+        Gate::authorize('update', $note);
 
-        if ($note->user_id !== request()->user()->id) {
-            abort(403);
-        }
-
-        $data = $request->validate([
-            'note' => ['required', 'string']
-        ]);
-
-        $note->update($data);
+        $note->update($request->validated());
 
         return to_route('note.show', $note)->with('message', 'Note updated successfully!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Note $note)
+    public function destroy(Note $note): RedirectResponse
     {
-
-        if ($note->user_id !== request()->user()->id) {
-            abort(403);
-        }
+        Gate::authorize('delete', $note);
 
         $note->delete();
 
